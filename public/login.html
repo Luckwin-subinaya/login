@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, system-ui, sans-serif;
+      background: #eff2ff;
+      color: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(460px, 100%);
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 24px 64px rgba(99, 102, 241, 0.12);
+      padding: 36px;
+    }
+
+    .card h1 {
+      margin: 0 0 10px;
+      font-size: 1.95rem;
+    }
+
+    .card p {
+      margin: 0 0 26px;
+      color: #6b7280;
+      line-height: 1.7;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+      background: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #4338ca;
+    }
+
+    .helper {
+      margin-top: 18px;
+      font-size: 0.95rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .helper a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .status.active {
+      display: block;
+    }
+
+    .status.error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .status.success {
+      background: #ecfdf5;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome back</h1>
+    <p>Sign in with your email and password to continue.</p>
+
+    <form id="login-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit">Log In</button>
+    </form>
+
+    <div id="message" class="status"></div>
+
+    <p class="helper">
+      Don’t have an account? <a href="index.html">Create one</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const messageEl = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      messageEl.className = 'status';
+      messageEl.textContent = '';
+
+      const payload = {
+        email: form.email.value.trim(),
+        password: form.password.value,
+      };
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          messageEl.classList.add('active', 'error');
+          messageEl.textContent = data.message || 'Login failed. Please check your credentials.';
+          return;
+        }
+
+        localStorage.setItem('authToken', data.token);
+        messageEl.classList.add('active', 'success');
+        messageEl.textContent = 'Login successful. Redirecting...';
+
+        setTimeout(() => {
+          window.location.href = 'dummy.html';
+        }, 500);
+      } catch (error) {
+        messageEl.classList.add('active', 'error');
+        messageEl.textContent = 'Unable to connect. Please try again later.';
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
